@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head> <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
 <meta charset="utf-8">
 <title>Salto Maluco 3D</title>
 <meta name="claude:search" content="Jogo 3D de obstáculos inspirado em Stumble Guys. Corra numa plataforma flutuante, pule duas vezes para dar um dash, desvie de blocos e lasers e ganhe 50 moedas ao vencer. Tem lobby com personagem, joystick e câmera livre.">
@@ -361,5 +362,10 @@ let last=performance.now();
 (function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;update(dt);render();requestAnimationFrame(loop)})(last);
 toLobby();loadScr(1600);
 </script>
-</body>
+</body> <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+  
 </html>
