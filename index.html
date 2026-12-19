@@ -191,14 +191,21 @@ const TH=[
 'hood cape:121212 scythe orbs:b388ff aura:6200ea spikes:b388ff|soul:b388ff:22 shell:6200ea',
 'cape:1a0033 capeStars wingsS:ea80fc halo:e040fb rings:ea80fc orbs:ffffff aura:e040fb gem:ffffff pads crownBig:e040fb emblem|cosmic:ffffff:36 cosmic:ea80fc:20 shell:6a1b9a',
 'sunCrown cape:ff6d00 wingsF:ffd600 armor:ffd600 pads rings:fff59d aura:ffd600 gem:fff59d orbs:fff59d|spark:fff59d:24 ember:ffd600:20 shell:ffd600',
-'wingsP halo:ffffff tail:ffffff rings:ffffff orbs:ffffff aura:ffffff gem:ffffff cape:ffffff emblem pads|spark:ffffff:24 cosmic:ffffff:24 rainbow shell:ffffff'];
+'wingsP halo:ffffff tail:ffffff rings:ffffff orbs:ffffff aura:ffffff gem:ffffff cape:ffffff emblem pads|spark:ffffff:24 cosmic:ffffff:24 rainbow shell:ffffff,'woodDoll',
+'strawHat luffyHair scar vestRed shortsCuff sandals',
+'panamaHat malandroHair malandroSuit crossChain cane'];
+  
+function woodTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#c68642';g.fillRect(0,0,128,128);for(let x=0;x<128;x+=4){g.fillStyle=x%8===0?'rgba(110,60,20,.22)':'rgba(235,175,110,.15)';g.fillRect(x,0,2,128);for(let y=0;y<128;y+=16)g.fillRect(x+Math.sin(y*.15)*2,y,1,16)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const WTX=woodTex();
 function applySkin(m,s){const i=SK.indexOf(s),op=OPQ[i]||1,cc=(c,t)=>new THREE.Color(c).lerp(new THREE.Color(0xffffff),t),sh=new THREE.Color(s.c).multiplyScalar(.7),
 mk=(c,e,k)=>{const q=new THREE.MeshStandardMaterial({color:c,emissive:e||0,emissiveIntensity:k||.7,roughness:.55,metalness:.06});if(op<1){q.transparent=true;q.opacity=op}return q};
-const col={torso:[s.b,s.e],sleeve:[s.b,s.e],head:[s.h],cap:[s.c,s.e],leg:[s.l,s.e],shoe:[sh],sole:[0xf2f2f2],glove:[cc(s.c,.55)],iris:[s.g||0x3b82f6]};
-m.traverse(o=>{const r=o.isMesh&&o.userData&&o.userData.role,d=r&&col[r];if(!d)return;const q=mk(d[0],d[1]);if(r==='cap')q.side=THREE.DoubleSide;if(r==='head'||r==='iris')q.roughness=.4;o.material=q});
+const isWood=i===42,isLuffy=i===43,isMal=i===44;
+const col={torso:[s.b,s.e],sleeve:[isLuffy?s.h:s.b,s.e],head:[s.h],cap:[s.c,s.e],leg:[s.l,s.e],shoe:[isWood?s.b:isLuffy?0xd7a86e:isMal?0xffffff:sh],sole:[isWood?s.b:isLuffy?0x8d6e63:0xf2f2f2],glove:[isWood?s.b:isLuffy?s.h:isMal?s.h:cc(s.c,.55)],iris:[s.g||0x3b82f6]};
+m.traverse(o=>{const r=o.isMesh&&o.userData&&o.userData.role,d=r&&col[r];if(!d)return;const q=mk(d[0],d[1]);if(isWood){q.map=WTX;q.roughness=.65}if(r==='cap'){q.side=THREE.DoubleSide;if(isWood||isLuffy||isMal)q.visible=false}if(r==='head'||r==='iris')q.roughness=.4;o.material=q});
 const f0=(TH[i]||'').split('|')[0].split(' ').map(x=>x.split(':')[0]),hide=f0.includes('visor')||f0.includes('hood')||f0.includes('bigeyes');m.children[3].visible=m.children[4].visible=!hide;
 const ac=m.children[9];while(ac.children.length)ac.remove(ac.children[0]);FXM.delete(ac);buildTheme(ac,s,i,mk);
 ac.traverse(x=>{if(x.isMesh)x.castShadow=!(x.material&&x.material.isMeshBasicMaterial)})}
+
 function fxAnim(m,tt){const a=m.children[9],f=a&&FXM.get(a);if(f)for(let k=0;k<f.length;k++)f[k](tt)}
 function buildTheme(ac,s,i,mk){
 const PI=Math.PI,fx=[],spec=(TH[i]||'belt').split('|'),feats=spec[0].trim().split(/\s+/).filter(Boolean),fxs=(spec[1]||'').trim().split(/\s+/).filter(Boolean);
@@ -211,6 +218,19 @@ const col0=s.g||0xffd54f,
 tl=(ang,n,m,tip)=>{for(let k=0;k<n;k++){const d=.34+k*.15;A(sp(.15-k*.016),m,Math.sin(ang)*d,.5+k*.1,-.4-Math.cos(ang)*d)}if(tip){const d=.34+n*.15;A(sp(.1),tip,Math.sin(ang)*d,.5+n*.1,-.4-Math.cos(ang)*d)}},
 wingSet=(n,geo,matF,o)=>{o=o||{};[-1,1].forEach(x=>{for(let k=0;k<n;k++){const len=(o.len||1.0)-k*(o.dec||.05),ang=(o.a0||.25)+k*(o.da||.2),g=PV(x*.22,1.25,-.4,-.2,x*.45,-x*ang),me=new THREE.Mesh(geo,matF(k));me.scale.set(o.w||.2,len,o.t||.05);me.position.y=len/2;g.add(me);if(o.flick)fx.push(tt=>{me.scale.y=len*(1+.12*Math.sin(tt*8+k*1.3+x))})}})};
 const F={
+  woodDoll:()=>{const wm=mk(0x8d5524,0,.2);[-1,1].forEach(x=>A(bx(.19,.055,.04),wm,x*.2,1.81,.39,[0,0,-x*.12]))},
+strawHat:()=>{const st=mk(0xfdd835,0,.15),bd=mk(0xd32f2f,0,.2);A(cy(.74,.76,.045,28),st,0,1.98,-.02,[.08,0,0]);A(new THREE.SphereGeometry(.46,24,14,0,PI*2,0,PI*.52),st,0,1.98,-.02,[.08,0,0],[1.02,.78,.96]);A(tr(.45,.045,26),bd,0,2.02,-.02,[PI/2+.08,0,0],[1.02,.96,1])},
+luffyHair:()=>{const hm=mk(0x141418,0,.2);for(let k=0;k<11;k++){const a=k/11*PI*2;A(cn(.12,.32,5),hm,Math.cos(a)*.43,1.82+Math.sin(k*2)*.05,Math.sin(a)*.39,[Math.sin(a)*.5,0,-Math.cos(a)*.5])}A(cn(.11,.28,5),hm,-.12,1.85,.38,[.45,0,.2]);A(cn(.1,.26,5),hm,.12,1.86,.38,[.45,0,-.2]);A(cn(.1,.25,5),hm,0,1.84,.39,[.5,0,0])},
+scar:()=>{const sm2=mk(0x4a1f1f,0,.1);A(bx(.13,.02,.02),sm2,.21,1.48,.4,[0,.25,-.18]);[-.035,0,.035].forEach(d=>A(bx(.016,.045,.02),sm2,.21+d,1.48-d*.2,.405,[0,.25,-.18]))},
+vestRed:()=>{const vm=mk(0xd32f2f,0,.2),sk=mk(0xffcc99,0,.1);A(bx(.24,.56,.1),sk,0,.86,.31);[-1,1].forEach(x=>{A(bx(.24,.58,.14),vm,x*.25,.86,.28,[0,-x*.15,0]);A(tr(.15,.04,14),vm,x*.43,1.08,0,[0,PI/2,0])});for(let k=0;k<3;k++)A(sp(.028),gm,.14,.96-k*.14,.35)},
+shortsCuff:()=>{[-1,1].forEach(x=>A(cy(.175,.175,.11,16),wh,x*.2,.23,0))},
+sandals:()=>{const sm2=mk(0x6d4c41,0,.1);[-1,1].forEach(x=>{A(bx(.26,.03,.05),sm2,x*.2,.14,.14,[.3,0,0]);A(bx(.04,.03,.22),sm2,x*.2,.15,.06,[.2,0,0])})},
+panamaHat:()=>{const wm=mk(0xffffff,0,.2),rb=mk(0x8e1b17,0,.2);A(cy(.72,.74,.045,28),wm,0,1.98,0);A(cy(.38,.44,.28,20),wm,0,2.14,0,[0,0,0],[1.06,1,.96]);A(tr(.43,.042,26),rb,0,2.03,0,[PI/2,0,0],[1.06,.96,1])},
+malandroHair:()=>{const hm=mk(0x111115,0,.2);A(new THREE.SphereGeometry(.46,20,12,0,PI*2,0,PI*.48),hm,0,1.66,-.03,[0,0,0],[1.08,.95,1.02])},
+malandroSuit:()=>{const wm=mk(0xffffff,0,.2),rm=mk(0xb71c1c,0,.2);[-1,1].forEach(x=>{A(bx(.23,.62,.12),wm,x*.24,.84,.3,[0,-x*.12,0]);A(bx(.11,.74,.05),rm,x*.27,.82,.37,[0,0,x*.04]);A(bx(.11,.36,.05),rm,x*.25,1.12,-.3,[.2,0,0])});A(tr(.33,.045,20),rm,0,1.21,0,[PI/2,0,0]);A(cn(.05,.24,4),rm,0,.98,.38,[PI,0,0])},
+crossChain:()=>{const cm2=mk(0x15151a,0,.2);A(tr(.22,.015,18),cm2,0,1.14,.25,[.55,0,0]);A(bx(.025,.13,.02),cm2,0,.95,.39);A(bx(.085,.025,.02),cm2,0,.98,.39)},
+cane:()=>{const cm2=mk(0x1a1a1f,0,.2);A(cy(.028,.028,.88,10),cm2,-.52,.44,.22);A(tr(.075,.028,14,PI),cm2,-.52,.88,.22,[0,PI/2,0])},
+
 belt:c=>{A(tr(.4,.05,24),c==null?gm:MB(c),0,.62,0,[PI/2,0,0],[1,.86,1]);A(bx(.17,.15,.06),gm,0,.62,.36)},
 bill:c=>A(cy(.3,.32,.05,18),c==null?cm:MB(c),0,1.84,.46,[.3,0,0],[1,1,.8]),
 mask:c=>A(new THREE.SphereGeometry(.435,18,10,0,PI*2,PI*.58,PI*.42),MB(c==null?0x15151a:c,0),0,1.6,0,null,[1.1,1,1.0]),
